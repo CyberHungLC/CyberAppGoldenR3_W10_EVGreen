@@ -1625,14 +1625,7 @@ Public Class HDS
     Private Function ChkVsave() As Boolean
         Dim iRow, nCount, nCountCV As Integer
         nCount = Dt_DetailTmp.Rows.Count
-        'For iRow = nCount - 1 To 0 Step -1
-        '    If Dt_DetailTmp.Rows(iRow).Item("Tk_I").ToString.Trim = "" Then
-        '        Dt_DetailTmp.Rows(iRow).Delete()
-        '        Dt_DetailTmp.AcceptChanges()
-        '    End If
-        'Next
 
-        'nCount = Dt_DetailCvTmp.Rows.Count
         'For iRow = nCount - 1 To 0 Step -1
         '    If Dt_DetailCvTmp.Rows(iRow).Item("Ma_Cv").ToString.Trim = "" Then
         '        Dt_DetailCvTmp.Rows(iRow).Delete()
@@ -2327,7 +2320,7 @@ Public Class HDS
         End If
 
         Dim _dsReturn As DataSet = _postapi.V_TaoHoaDon(DsData)
-        If _dsReturn Is Nothing Or _dsReturn.Tables.Count = 0 Then
+        If _dsReturn Is Nothing OrElse _dsReturn.Tables.Count = 0 Then
             MsgBox("Tạo lỗi")
             Return
         End If
@@ -2375,11 +2368,63 @@ Public Class HDS
             TxtMau_VATHD.Text = mauso_hoadon
             TxtnoteHDDT.Text = note_HDDT
             'End If 
+
+            Dim rP As DataRow = DsData_l.Tables(0).Rows(0)
+            If rP.Table.Columns.Contains("Ma_Tra_Cuu") Then Txtma_tra_cuu.Text = rP("Ma_Tra_Cuu").ToString
+            V_SetHDDTVaoMaster(rP("Ma_Tra_Cuu").ToString, So_hoadon, Serri_hoadon, mauso_hoadon, note_HDDT, "")
+            'If So_hoadon <> "" AndAlso So_hoadon <> "0" Then
+            '    'txtSo_ct.Text = So_hoadon
+            '    Dim drsP() As DataRow = Dt_Master.Select("Stt_Rec = '" & M_Stt_Rec.Trim & "'")
+            '    If drsP.Length > 0 Then drsP(0)("So_Ct") = So_hoadon : Dt_Master.AcceptChanges()
+            'End If
+        ElseIf _loai_hd = "T" Then
+        V_LuuFkeyNhap(_dsReturn)
         End If
     End Sub
 
 
 #Region "TEST_HUNGLC"
+
+    Private Sub V_LuuFkeyNhap(ByVal dsReturn As DataSet)
+        Dim fkey As String = ""
+        For Each dt As DataTable In dsReturn.Tables
+            If dt.Columns.Contains("err_code") AndAlso dt.Rows.Count > 0 AndAlso dt.Rows(0)("err_code").ToString() <> "0" Then
+                MsgBox("VNPT báo lỗi: " & dt.Rows(0)("err_code").ToString() & " - " & If(dt.Columns.Contains("message"), dt.Rows(0)("message").ToString(), ""))
+                Exit Sub
+            End If
+            If dt.Columns.Contains("fkey") AndAlso dt.Rows.Count > 0 Then fkey = dt.Rows(0)("fkey").ToString().Trim()
+        Next
+        If fkey = "" Then
+            MsgBox("Không đọc được Fkey trong response VNPT. Hãy kiểm tra hóa đơn nháp trên web.")
+            Exit Sub
+        End If
+        Dim ds As DataSet = CyberSmlib.SQLExcuteStoreProcedure(AppConn, "CP_APIInvoice_SetFkeyVNPT",
+            String.Join("#", New String() {"T", M_Ma_CT.Trim, M_Stt_Rec.Trim, fkey, "", "", "", "", "", "", M_Ma_Dvcs.Trim, M_User_Name.Trim}))
+        If Not CyberSupport.V_MsgChk(ds.Tables(0), osysvar, M_LAN) Then
+            MsgBox("Chưa lưu được Fkey. Ghi lại Fkey này để nhập tay: " & fkey)
+            ds.Dispose() : Exit Sub
+        End If
+        ds.Dispose()
+        V_SetHDDTVaoMaster(fkey, "", "", "", "", "")
+        Txtma_tra_cuu.Text = fkey
+    End Sub
+
+    ' Cập nhật dòng master đang nằm trong bộ nhớ, tránh lần Lưu sau ghi đè mất dữ liệu HDDT
+    Private Sub V_SetHDDTVaoMaster(ByVal fkey As String, ByVal soHD As String, ByVal soSeri As String, ByVal mauSo As String, ByVal note As String, ByVal ngay As String)
+        Dim drs() As DataRow = Dt_Master.Select("Stt_Rec = '" & M_Stt_Rec.Trim & "'")
+        If drs.Length = 0 Then Exit Sub
+        drs(0).BeginEdit()
+        If Dt_Master.Columns.Contains("Ma_Tra_Cuu") Then drs(0)("Ma_Tra_Cuu") = fkey
+        If soHD <> "" AndAlso Dt_Master.Columns.Contains("So_HDDT") Then drs(0)("So_HDDT") = soHD
+        If soSeri <> "" AndAlso Dt_Master.Columns.Contains("So_SeriHD") Then drs(0)("So_SeriHD") = soSeri
+        If mauSo <> "" AndAlso Dt_Master.Columns.Contains("Mau_VATHD") Then drs(0)("Mau_VATHD") = mauSo
+        If note <> "" AndAlso Dt_Master.Columns.Contains("NoteHDDT") Then drs(0)("NoteHDDT") = note
+        If ngay <> "" AndAlso Dt_Master.Columns.Contains("Ngay_CtHD") Then drs(0)("Ngay_CtHD") = Date.ParseExact(ngay, "yyyyMMdd", Nothing)
+        drs(0).EndEdit()
+        Dt_Master.AcceptChanges()
+    End Sub
+
+
     'Private Sub V_GetUpdateHDDT(ByVal _ky_hieu_vendor As String, ByVal _loai_hd As String)
     '    If (M_Mode = "M" Or M_Mode = "S") Then Exit Sub
 
@@ -2426,85 +2471,75 @@ Public Class HDS
     '        MsgBox("Tra cứu hóa đơn thất bại.")
     '    End If
     'End Sub
+
+
+
+
+
+    'HUNGLC 20261209
     Private Sub V_GetUpdateHDDT(ByVal _ky_hieu_vendor As String, ByVal _loai_hd As String)
         If (M_Mode = "M" Or M_Mode = "S") Then Exit Sub
+
+        Dim _fkey As String = Txtma_tra_cuu.Text.Trim
+        If _fkey = "" Then
+            MsgBox("Chứng từ chưa có mã tra cứu (Fkey). Hãy nhập Fkey lấy từ web VNPT vào ô Mã tra cứu rồi lưu chứng từ.", MsgBoxStyle.Exclamation, osysvar("M_CYBER_VER"))
+            Exit Sub
+        End If
 
         Dim _postapi As New Cyber.PostAPIInvoiceVNPT.supportInvoiceVNPT
         Dim dtvb As Date = TxtNgay_Ct.Value
 
-        '==================================================
-        ' Lấy dữ liệu phục vụ tra cứu hóa đơn
-        '==================================================
+        ' Lấy thông tin tài khoản/URL từ proc hiện có (proc phải trả URLPost = get-inv-by-key)
         Dim DsData As DataSet = CyberSmlib.SQLExcuteStoreProcedure(AppConn, "CP_APIGetDataToInvoiceUPDATE", _loai_hd & "#" + dtvb.ToString("yyyyMMdd") + "###" + M_Stt_Rec.Trim + "##" + M_Ma_CT.Trim + "#" + M_Ma_Dvcs.Trim + "#" + M_User_Name.Trim)
-
-        '==================================================
-        ' Kiểm tra kết quả SQL
-        '==================================================
         Dim nCount As Integer = DsData.Tables.Count
         If Not CyberSupport.V_MsgChk(DsData.Tables(nCount - 1), osysvar, M_LAN) Then
-            DsData.Dispose()
-            Exit Sub
+            DsData.Dispose() : Exit Sub
         End If
 
-        '==================================================
-        ' Gọi API VNPT tra cứu hóa đơn
-        '==================================================
-        Dim dsResp As DataSet = _postapi.V_UpdateHoaDon(DsData)
-
+        Dim dtHD As DataTable = _postapi.V_LayHoaDonTheoFkey(DsData, _fkey)
         DsData.Dispose()
+        If dtHD Is Nothing OrElse dtHD.Rows.Count = 0 Then Exit Sub
 
-        '==================================================
-        ' UPDATE 
-        '==================================================
-
-        Dim dts As New List(Of DataTable)
-        Dim names As New List(Of String)
-
-        For Each dtReturn As DataTable In dsResp.Tables
-            dts.Add(dtReturn.Copy())
-            names.Add(dtReturn.TableName)
-        Next
-
-        ''===============thực thi cập nhật dữ liệu vào bảng khi kết quả trả về thành công
-        Dim So_hoadon As String = ""
-        Dim Serri_hoadon As String = ""
-        Dim mauso_hoadon As String = ""
-        Dim note_HDDT As String = ""
-        Dim Ma_Tra_Cuu As String = ""
-        '--================== Viet thu tuc Update lai du lieu
-        Dim dt As Date = TxtNgay_Ct.Value
-
-        Dim _strXMLResponse As String = CyberSmodb.V_ConvertDataToXML(names.ToArray(), dts.ToArray())
-
-        Dim DsData_l As DataSet = CyberSmlib.SQLExcuteStoreProcedure(AppConn, "CP_APIInvoice_UPDATEHDDT_VNPT", _loai_hd & "#" & M_Ma_CT & "#" & M_Stt_Rec & "#" & dt.ToString("yyyyMMdd") & "#" & CyberSmodb.GetvalueFromCombox(CbbMa_TTCP_H) & "#" & _strXMLResponse & "#" & M_Ma_Dvcs & "#" & M_User_Name)
-
-        Dim _nCount As Integer = DsData_l.Tables.Count
-
-        If _nCount < 1 Then Exit Sub
-
-        If Not CyberSupport.V_MsgChk(DsData_l.Tables(_nCount - 1), osysvar, M_LAN) Then
-            DsData_l.Dispose()
+        Dim h As DataRow = dtHD.Rows(0)
+        If h("So_HD").ToString = "" OrElse h("So_HD").ToString = "0" OrElse h("Status").ToString <> "1" Then
+            MsgBox("Hóa đơn chưa được phát hành trên VNPT (số hóa đơn = 0). Hãy phát hành trên web VNPT rồi bấm Update lại.", MsgBoxStyle.Information, osysvar("M_CYBER_VER"))
             Exit Sub
         End If
 
-        If _nCount > 1 Then
-            If DsData_l.Tables(0).Rows.Count > 0 Then
-                So_hoadon = DsData_l.Tables(0).Rows(0).Item("So_HDDT")
-                Serri_hoadon = DsData_l.Tables(0).Rows(0).Item("So_SeriHD")
-                mauso_hoadon = DsData_l.Tables(0).Rows(0).Item("Mau_VATHD")
-                note_HDDT = DsData_l.Tables(0).Rows(0).Item("NoteHDDT")
-                Ma_Tra_Cuu = DsData_l.Tables(0).Rows(0).Item("Ma_Tra_Cuu")
-            End If
+        Dim DsData_l As DataSet = CyberSmlib.SQLExcuteStoreProcedure(AppConn, "CP_APIInvoice_SetFkeyVNPT",
+            String.Join("#", New String() {"U", M_Ma_CT.Trim, M_Stt_Rec.Trim, h("Fkey").ToString, h("So_HD").ToString, h("Ky_Hieu").ToString,
+                                           h("Mau_So").ToString, h("Ngay_HD").ToString, h("MCCQT").ToString, h("Status").ToString, M_Ma_Dvcs.Trim, M_User_Name.Trim}))
+        Dim _nCount As Integer = DsData_l.Tables.Count
+        If _nCount < 1 Then Exit Sub
+        If Not CyberSupport.V_MsgChk(DsData_l.Tables(0), osysvar, M_LAN) Then
+            DsData_l.Dispose() : Exit Sub
         End If
 
+        If _nCount > 1 AndAlso DsData_l.Tables(1).Rows.Count > 0 Then
+            Dim r As DataRow = DsData_l.Tables(1).Rows(0)
+            TxtSo_HDDT.Text = r("So_HDDT").ToString
+            TxtSo_seriHD.Text = r("So_SeriHD").ToString
+            TxtMau_VATHD.Text = r("Mau_VATHD").ToString
+            TxtnoteHDDT.Text = r("NoteHDDT").ToString
+            Txtma_tra_cuu.Text = r("Ma_Tra_Cuu").ToString
+            If Not IsDBNull(r("Ngay_CtHD")) Then TxtNgay_CtHD.Value = r("Ngay_CtHD")
 
-        TxtSo_HDDT.Text = So_hoadon
-        TxtSo_seriHD.Text = Serri_hoadon
-        TxtMau_VATHD.Text = mauso_hoadon
-        TxtnoteHDDT.Text = note_HDDT
-        Txtma_tra_cuu.Text = Ma_Tra_Cuu
+            If r.Table.Columns.Contains("So_Ct") AndAlso r("So_Ct").ToString.Trim <> "" Then
+                txtSo_ct.Text = r("So_Ct").ToString.Trim
+                Dim drs() As DataRow = Dt_Master.Select("Stt_Rec = '" & M_Stt_Rec.Trim & "'")
+                If drs.Length > 0 Then
+                    drs(0)("So_Ct") = r("So_Ct").ToString.Trim
+                    Dt_Master.AcceptChanges()
+                End If
+            End If
 
+            V_SetHDDTVaoMaster(r("Ma_Tra_Cuu").ToString, r("So_HDDT").ToString, r("So_SeriHD").ToString, r("Mau_VATHD").ToString, r("NoteHDDT").ToString, h("Ngay_HD").ToString)
+        End If
+
+        DsData_l.Dispose()
+        MsgBox("Cập nhật thành công. Số hóa đơn: " & h("So_HD").ToString & ", ký hiệu: " & h("Ky_Hieu").ToString, MsgBoxStyle.Information, osysvar("M_CYBER_VER"))
     End Sub
+    'HUNGLC 20261209
 
     'Tải hoá đơn
     Private Sub V_GetPDF(ByVal _ky_hieu_vendor As String, ByVal _loai_hd As String)
@@ -2582,6 +2617,12 @@ Public Class HDS
     Private Sub V_PhatHanh_Invoice(ByVal sender As System.Object, ByVal e As System.EventArgs)
         If (M_Mode = "M" Or M_Mode = "S") Then Exit Sub
         If Not V_ChkHDDT("P") Then Exit Sub
+        If Txtma_tra_cuu.Text.Trim <> "" Then
+            If MsgBox("Chứng từ đang có hóa đơn nháp (mã tra cứu " & Txtma_tra_cuu.Text.Trim & ")." & vbCrLf & vbCrLf &
+                      "Phát hành từ đây sẽ tạo thêm MỘT hóa đơn mới, nháp cũ vẫn còn trên VNPT và cần được xóa trên web để tránh lập trùng." & vbCrLf &
+                      "Nếu nháp đã được phát hành trên web, hãy chọn No rồi bấm Update." & vbCrLf & vbCrLf & "Tiếp tục phát hành?",
+                      MsgBoxStyle.YesNo + MsgBoxStyle.Exclamation + MsgBoxStyle.DefaultButton2, osysvar("M_CYBER_VER")) <> MsgBoxResult.Yes Then Return
+        End If
         If MsgBox("Bạn chắc chắn muốn tạo & phát hành hóa đơn điện tử?", MsgBoxStyle.YesNo, osysvar("M_CYBER_VER")) <> MsgBoxResult.Yes Then Return
 
         V_GetAPI(M_Ky_Hieu_Invoice, "P")

@@ -1434,6 +1434,11 @@ _KT:
             TxtTen_Kx.Text = CyberSmodb.SQLGetvalue(AppConn, "Ten_Kx", "DmKx", "Ma_Kx = N'" + TxtMa_Kx.Text.Trim + "'", CyberSmlib)
         End If
 
+        If V_IsFieldExist("Ma_Doi", Dr) Then
+            If Not Dr.Item("Ma_Doi").ToString.Trim = "" Then TxtMa_Doi.Text = Dr.Item("Ma_Doi").ToString.Trim
+            TxtTen_Doi.Text = CyberSmodb.SQLGetvalue(AppConn, "Ten_Doi", "DMDoiXe", "Ma_Doi = N'" + TxtMa_Doi.Text.Trim + "'", CyberSmlib)
+        End If
+
         If M_Mode = "M" And V_IsFieldExist("So_Km", Dr) And Is_Xe = "1" Then TxtSo_Km_Cu.Double = Dr.Item("So_Km")
 
         If V_IsFieldExist("E_Mail", Dr) Then If Not Dr.Item("E_mail").ToString.Trim = "" Then TxtE_mail.Text = Dr.Item("E_mail").ToString.Trim

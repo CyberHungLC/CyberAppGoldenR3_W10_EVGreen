@@ -168,6 +168,8 @@ Partial Class HDS
         Me.CmdUpdate_HoaDon = New DevExpress.XtraEditors.SimpleButton()
         Me.CbbDelIsVT = New DevExpress.XtraEditors.SimpleButton()
         Me.cbbDelIsCv = New DevExpress.XtraEditors.SimpleButton()
+        Me.TxtCCCD = New System.Windows.Forms.TextBox()
+        Me.Label37 = New System.Windows.Forms.Label()
         CType(Me.PopupMenuMaster, System.ComponentModel.ISupportInitialize).BeginInit()
         CType(Me.TxtMa_Kh.Properties, System.ComponentModel.ISupportInitialize).BeginInit()
         CType(Me.PopupMenuMasterGrid, System.ComponentModel.ISupportInitialize).BeginInit()
@@ -1553,7 +1555,7 @@ Partial Class HDS
         Me.TxtDia_ChiVat.ForeColor = System.Drawing.Color.Navy
         Me.TxtDia_ChiVat.Location = New System.Drawing.Point(96, 230)
         Me.TxtDia_ChiVat.Name = "TxtDia_ChiVat"
-        Me.TxtDia_ChiVat.Size = New System.Drawing.Size(531, 20)
+        Me.TxtDia_ChiVat.Size = New System.Drawing.Size(350, 20)
         Me.TxtDia_ChiVat.TabIndex = 10
         Me.TxtDia_ChiVat.Tag = ""
         '
@@ -2424,11 +2426,35 @@ Partial Class HDS
         Me.cbbDelIsCv.TabStop = False
         Me.cbbDelIsCv.Text = "Lọc công việc chưa duyệt"
         '
+        'TxtCCCD
+        '
+        Me.TxtCCCD.BackColor = System.Drawing.Color.White
+        Me.TxtCCCD.ForeColor = System.Drawing.Color.Navy
+        Me.TxtCCCD.Location = New System.Drawing.Point(520, 230)
+        Me.TxtCCCD.Name = "TxtCCCD"
+        Me.TxtCCCD.Size = New System.Drawing.Size(107, 20)
+        Me.TxtCCCD.TabIndex = 7249
+        Me.TxtCCCD.Tag = ""
+        '
+        'Label37
+        '
+        Me.Label37.AutoSize = True
+        Me.Label37.ForeColor = System.Drawing.Color.Navy
+        Me.Label37.Location = New System.Drawing.Point(452, 233)
+        Me.Label37.Margin = New System.Windows.Forms.Padding(0)
+        Me.Label37.Name = "Label37"
+        Me.Label37.Size = New System.Drawing.Size(52, 13)
+        Me.Label37.TabIndex = 7250
+        Me.Label37.Tag = "Receiver"
+        Me.Label37.Text = "Số CCCD"
+        '
         'HDS
         '
         Me.AutoScaleDimensions = New System.Drawing.SizeF(6.0!, 13.0!)
         Me.BackColor = System.Drawing.Color.White
         Me.ClientSize = New System.Drawing.Size(1102, 631)
+        Me.Controls.Add(Me.TxtCCCD)
+        Me.Controls.Add(Me.Label37)
         Me.Controls.Add(Me.CbbDelIsVT)
         Me.Controls.Add(Me.cbbDelIsCv)
         Me.Controls.Add(Me.CmdUpdate_HoaDon)
@@ -2717,6 +2743,8 @@ Partial Class HDS
         Me.Controls.SetChildIndex(Me.CmdUpdate_HoaDon, 0)
         Me.Controls.SetChildIndex(Me.cbbDelIsCv, 0)
         Me.Controls.SetChildIndex(Me.CbbDelIsVT, 0)
+        Me.Controls.SetChildIndex(Me.Label37, 0)
+        Me.Controls.SetChildIndex(Me.TxtCCCD, 0)
         CType(Me.PopupMenuMaster, System.ComponentModel.ISupportInitialize).EndInit()
         CType(Me.TxtMa_Kh.Properties, System.ComponentModel.ISupportInitialize).EndInit()
         CType(Me.PopupMenuMasterGrid, System.ComponentModel.ISupportInitialize).EndInit()
@@ -2886,4 +2914,6 @@ Partial Class HDS
     Friend WithEvents CmdUpdate_HoaDon As DevExpress.XtraEditors.SimpleButton
     Friend WithEvents CbbDelIsVT As DevExpress.XtraEditors.SimpleButton
     Friend WithEvents cbbDelIsCv As DevExpress.XtraEditors.SimpleButton
+    Friend WithEvents TxtCCCD As TextBox
+    Friend WithEvents Label37 As Label
 End Class

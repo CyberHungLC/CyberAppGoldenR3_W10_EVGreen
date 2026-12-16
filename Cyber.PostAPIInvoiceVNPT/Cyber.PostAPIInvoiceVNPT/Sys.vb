@@ -64,12 +64,12 @@ Public Class supportInvoiceVNPT
         Dim header As New Dictionary(Of String, String)
 
         Dim result As String = V_GenToken(ds.Tables(0).Rows(0)("UrlLogin").ToString(), ds.Tables(0).Rows(0)("User_name").ToString(), ds.Tables(0).Rows(0)("password").ToString())
-        Dim token As String = result.Split("#")(0)
-        Dim client_id As String = result.Split("#")(1)
-        If String.IsNullOrEmpty(token) Then
+        If String.IsNullOrEmpty(result) OrElse Not result.Contains("#") Then
             MsgBox("Không lấy được token")
             Return Nothing
         End If
+        Dim token As String = result.Split("#")(0)
+        Dim client_id As String = result.Split("#")(1)
         header.Add("authorization", token)
         header.Add("client-id", client_id)
         header.Add("content-type", "application/json")
@@ -360,7 +360,7 @@ Public Class supportInvoiceVNPT
             'MsgBox(url)
 
             '--> Msgbox để check
-            'MsgBox(ToCurlCommand(client, request))
+            ' MsgBox(ToCurlCommand(client, request))
 
             '--> Copy to Clipboard để check
             My.Computer.Clipboard.SetText(ToCurlCommand(client, request))
@@ -393,6 +393,68 @@ Public Class supportInvoiceVNPT
             Return False
         End Try
 
+    End Function
+#End Region
+
+
+#Region "Tra cuu hoa don theo Fkey"
+    Private Function JStr(ByVal t As JToken, ByVal path As String) As String
+        If t Is Nothing Then Return ""
+        Dim v As JToken = t.SelectToken(path)
+        If v Is Nothing OrElse v.Type = JTokenType.Null Then Return ""
+        Return v.ToString().Trim()
+    End Function
+
+    ' ds.Tables(0): UrlLogin, User_name, password, URLPost (= .../invoice-api/api/v1/saas/portal/get-inv-by-key)
+    Public Function V_LayHoaDonTheoFkey(ByVal ds As DataSet, ByVal fkey As String) As DataTable
+        Try
+            Dim r As DataRow = ds.Tables(0).Rows(0)
+            Dim tokenResult As String = V_GenToken(r("UrlLogin").ToString(), r("User_name").ToString(), r("password").ToString())
+            If String.IsNullOrEmpty(tokenResult) OrElse Not tokenResult.Contains("#") Then
+                MsgBox("Không lấy được token VNPT.") : Return Nothing
+            End If
+            Dim header As New Dictionary(Of String, String)
+            header.Add("authorization", tokenResult.Split("#"c)(0))
+            header.Add("client-id", tokenResult.Split("#"c)(1))
+            header.Add("content-type", "application/json")
+
+            Dim jb As New JObject()
+            jb("type") = 1
+            jb("key") = fkey.Trim()
+
+            Dim strResp As String = "", strErr As String = ""
+            If Not V_CallApi(r("URLPost").ToString(), Method.POST, header, jb.ToString(Newtonsoft.Json.Formatting.None), strResp, strErr) Then
+                MsgBox("Lỗi tra cứu hóa đơn theo Fkey: " & strErr) : Return Nothing
+            End If
+
+            Dim jo As JObject = JsonConvert.DeserializeObject(Of JObject)(strResp, New JsonSerializerSettings With {.DateParseHandling = DateParseHandling.None})
+            If JStr(jo, "err_code") <> "0" Then
+                MsgBox("VNPT báo lỗi " & JStr(jo, "err_code") & ": " & JStr(jo, "message")) : Return Nothing
+            End If
+            Dim d As JToken = jo("data")
+            If d Is Nothing OrElse d.Type <> JTokenType.Object Then
+                MsgBox("VNPT không trả về dữ liệu hóa đơn.") : Return Nothing
+            End If
+
+            Dim ngay As String = ""
+            Dim dto As DateTimeOffset
+            If DateTimeOffset.TryParse(JStr(d, "invoiceinfor.NLap"), CultureInfo.InvariantCulture, DateTimeStyles.None, dto) Then
+                ngay = dto.ToOffset(TimeSpan.FromHours(7)).ToString("yyyyMMdd")
+            End If
+
+            Dim dt As New DataTable("HoaDon")
+            For Each c As String In {"Id", "Fkey", "Mau_So", "Ky_Hieu", "So_HD", "Ngay_HD", "MCCQT", "Status", "Step", "StatusSend"}
+                dt.Columns.Add(c, GetType(String))
+            Next
+            Dim fk As String = JStr(d, "fKey")
+            If fk = "" Then fk = JStr(d, "fkey")
+            dt.Rows.Add(JStr(d, "id"), fk, JStr(d, "seriesno.KHMSHDon"), JStr(d, "seriesno.KHHDon"), JStr(d, "seriesno.SHDon"),
+                        ngay, JStr(d, "invoiceinfor.MCCQT"), JStr(d, "status"), JStr(d, "step"), JStr(d, "statusSend"))
+            Return dt
+        Catch ex As Exception
+            MsgBox("Lỗi tra cứu hóa đơn VNPT: " & ex.Message)
+            Return Nothing
+        End Try
     End Function
 #End Region
 

@@ -42,10 +42,10 @@ Public Class Sys
                 Frm = New ROUPDATE_NGAY_NT
             Case "CP_RO_HDSGuiHoSo_Load".ToUpper.ToString
                 Frm = New ROHDSGuiHoSo
-
+            Case "CP_ImportDMVTTTT".ToUpper.ToString
+                Frm = New RoimportDMVTTTT
 
                 'Case "CP_Ro_Up_Hang".ToUpper.Trim
-
                 '    Frm = New Ro_Up_Hang_Loc
                 '    Frm.Lan = M_Lan
                 '    Frm.Para = M_Para
