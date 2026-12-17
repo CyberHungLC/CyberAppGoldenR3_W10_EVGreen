@@ -266,6 +266,7 @@ D:\CyberSoft\Win\CyberAppGoldenR3_W10_DaiThanh\CyberAppgolden_R3_VinFast_DaiThan
 D:\CyberSoft\Win\CyberAppGoldenR3_W10_DaiThanh\CyberAppgolden_R3_VinFast_DaiThanh\Sm\Cyber.InputCustom\Cyber.InputCustom\obj\x86\Debug\Cyber.InputCustom.PNG.resources
 D:\CyberSoft\Win\CyberAppGoldenR3_W10_DaiThanh\CyberAppgolden_R3_VinFast_DaiThanh\Sm\Cyber.InputCustom\Cyber.InputCustom\obj\x86\Debug\Cyber.InputCustom.PND.resources
 D:\CyberSoft\Win\CyberAppGoldenR3_W10_DaiThanh\CyberAppgolden_R3_VinFast_DaiThanh\Sm\Cyber.InputCustom\Cyber.InputCustom\obj\x86\Debug\Cyber.InputCustom.PXD.resources
+D:\CyberSoft\Win\CyberAppgolden_R3_VinFast_EVGREEN\Cyber.InputCustom.dll
 D:\CyberSoft\Win\CyberAppgolden_R3_VinFast_EVGREEN\Sm\Cyber.InputCustom\Cyber.InputCustom\obj\x86\Debug\Cyber.InputCustom.vbproj.AssemblyReference.cache
 D:\CyberSoft\Win\CyberAppgolden_R3_VinFast_EVGREEN\Sm\Cyber.InputCustom\Cyber.InputCustom\obj\x86\Debug\Cyber.InputCustom.vbproj.ResolveComReference.cache
 D:\CyberSoft\Win\CyberAppgolden_R3_VinFast_EVGREEN\Sm\Cyber.InputCustom\Cyber.InputCustom\obj\x86\Debug\Cyber.InputCustom.FrmLocRoPOD.resources
@@ -313,9 +314,9 @@ D:\CyberSoft\Win\CyberAppgolden_R3_VinFast_EVGREEN\Sm\Cyber.InputCustom\Cyber.In
 D:\CyberSoft\Win\CyberAppgolden_R3_VinFast_EVGREEN\Sm\Cyber.InputCustom\Cyber.InputCustom\obj\x86\Debug\Cyber.InputCustom.dll.licenses
 D:\CyberSoft\Win\CyberAppgolden_R3_VinFast_EVGREEN\Sm\Cyber.InputCustom\Cyber.InputCustom\obj\x86\Debug\Cyber.InputCustom.vbproj.CoreCompileInputs.cache
 D:\CyberSoft\Win\CyberAppgolden_R3_VinFast_EVGREEN\Sm\Cyber.InputCustom\Cyber.InputCustom\obj\x86\Debug\Cyber.InputCustom.vbproj.CopyComplete
+D:\CyberSoft\Win\CyberAppgolden_R3_VinFast_EVGREEN\Cyber.InputCustom.dll.config
 D:\CyberSoft\Win\CyberAppgolden_R3_VinFast_EVGREEN\Sm\Cyber.InputCustom\Cyber.InputCustom\obj\x86\Debug\Cyber.InputCustom.dll
 D:\CyberSoft\Win\CyberAppgolden_R3_VinFast_EVGREEN\Sm\Cyber.InputCustom\Cyber.InputCustom\obj\x86\Debug\Cyber.InputCustom.xml
 D:\CyberSoft\Win\CyberAppgolden_R3_VinFast_EVGREEN\Sm\Cyber.InputCustom\Cyber.InputCustom\obj\x86\Debug\Cyber.InputCustom.pdb
-D:\CyberSoft\Win\CyberAppgolden_R3_VinFast_EVGREEN\Cyber.InputCustom.dll
 D:\CyberSoft\Win\CyberAppgolden_R3_VinFast_EVGREEN\Cyber.InputCustom.pdb
 D:\CyberSoft\Win\CyberAppgolden_R3_VinFast_EVGREEN\Cyber.InputCustom.xml

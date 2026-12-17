@@ -4674,7 +4674,7 @@ _KT:
         Dim DsReturn As DataSet
 
         OpenFileDialog.InitialDirectory = My.Computer.FileSystem.SpecialDirectories.MyDocuments
-        OpenFileDialog.Filter = "XML Files (*.xml)|*xml|XLS Files (*.xlsx)|*xlsx"
+        OpenFileDialog.Filter = "Excel Workbook (*.xlsx)|*.xlsx|XML Files (*.xml)|*.xml|All Files (*.*)|*.*"
         OpenFileDialog.InitialDirectory = PreviousPath
 
         If (OpenFileDialog.ShowDialog(Me) = System.Windows.Forms.DialogResult.OK) Then
@@ -4808,6 +4808,8 @@ _KT:
         UpdateList()
     End Sub
 
+#Region "Sms - Import Word"
+
     Private Sub V_ImportWord(Optional ByRef _OpenFilterFile As String = "")
         Dim _File_Type As String = ""
         Dim _DtReturn As DataTable = CyberExport.V_ImportWordTodatatbale(osysvar, M_LAN, _File_Type, _OpenFilterFile)
@@ -4860,13 +4862,14 @@ _KT:
         If _Dt.Columns.Contains("So_Km_Cu") Then TxtSo_Km_Cu.Double = _Dt.Rows(0).Item("So_Km_Cu")
         If _Dt.Columns.Contains("Ma_Kx") Then TxtMa_Kx.Text = _Dt.Rows(0).Item("Ma_Kx").ToString.Trim
         If _Dt.Columns.Contains("Ten_Kx") Then TxtTen_Kx.Text = _Dt.Rows(0).Item("Ten_Kx").ToString.Trim
+
         If _Dt.Columns.Contains("Ma_Mau") Then TxtMa_Mau.Text = _Dt.Rows(0).Item("Ma_Mau").ToString.Trim
         If _Dt.Columns.Contains("Ten_Mau") Then TxtTen_Mau.Text = _Dt.Rows(0).Item("Ten_Mau").ToString.Trim
         If _Dt.Columns.Contains("Ma_NThat") Then TxtMa_nthat.Text = _Dt.Rows(0).Item("Ma_NThat").ToString.Trim
 
-        If _Dt.Columns.Contains("Ma_TP") Then SetCommbox(CmbMa_TP, _Dt.Rows(0).Item("Ma_TP").ToString.Trim)
-        If _Dt.Columns.Contains("Ma_Quan") Then SetCommbox(CmbMa_Quan, _Dt.Rows(0).Item("Ma_Quan").ToString.Trim)
-        If _Dt.Columns.Contains("Ma_Xa") Then SetCommbox(CmbMa_Xa, _Dt.Rows(0).Item("Ma_Xa").ToString.Trim)
+        'If _Dt.Columns.Contains("Ma_TP") Then SetCommbox(CmbMa_TP, _Dt.Rows(0).Item("Ma_TP").ToString.Trim)
+        'If _Dt.Columns.Contains("Ma_Quan") Then SetCommbox(CmbMa_Quan, _Dt.Rows(0).Item("Ma_Quan").ToString.Trim)
+        'If _Dt.Columns.Contains("Ma_Xa") Then SetCommbox(CmbMa_Xa, _Dt.Rows(0).Item("Ma_Xa").ToString.Trim)
         If _Dt.Columns.Contains("Nam_Sx") Then SetCommbox(CmbNam_Sx, _Dt.Rows(0).Item("Nam_Sx").ToString.Trim)
 
 
@@ -4891,6 +4894,7 @@ _KT:
 
         If _Dt.Columns.Contains("Ngay_Ct") Then TxtNgay_Ct.Value = _Dt.Rows(0).Item("Ngay_Ct")
         If _Dt.Columns.Contains("Gio_BD") Then TxtGio_BD.Text = CyberVoucher.V_GetTG(_Dt.Rows(0).Item("Gio_BD").ToString.Trim, 0)
+        'If _Dt.Columns.Contains("Gio_Lenh") Then txtGio_Lenh.Text = CyberVoucher.V_GetTG(_Dt.Rows(0).Item("Gio_Lenh").ToString.Trim, 0)
         If _Dt.Columns.Contains("Gio_KT") Then TxtGio_KT.Text = CyberVoucher.V_GetTG(_Dt.Rows(0).Item("Gio_KT").ToString.Trim, 0)
         If _Dt.Columns.Contains("Gio_henKT") Then TxtGio_HenKT.Text = CyberVoucher.V_GetTG(_Dt.Rows(0).Item("Gio_henKT").ToString.Trim, 0)
         If _Dt.Columns.Contains("Ngay_KT") Then TxtNgay_KT.Value = _Dt.Rows(0).Item("Ngay_KT")
@@ -4912,6 +4916,7 @@ _KT:
         End Try
     End Sub
 
+#End Region
 #End Region
 #Region "ImportROFromExcel............."
     Public Function ReadWorkbook(ByVal excelFileName As String, Optional ByVal useFirstRowAsColumnName As Boolean = False) As DataSet

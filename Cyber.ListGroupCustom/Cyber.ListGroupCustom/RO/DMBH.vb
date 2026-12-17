@@ -17,7 +17,6 @@
         DtMuc.Columns.Add("Ten_Muc2")
         DtMuc.Columns.Add("Default")
 
-
         DtMuc.Rows.Add("01", "Mức 1", "Leave 1", "1")
         DtMuc.Rows.Add("02", "Mức 2", "Leave 2", "0")
         DtMuc.Rows.Add("03", "Mức 3", "Leave 3", "0")
